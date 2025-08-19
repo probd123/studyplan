@@ -40,7 +40,11 @@ const Friends: React.FC = () => {
         setAddFriendError('Failed to send friend request. User may not exist or you may already be friends.');
       }
     } catch (error) {
-      setAddFriendError('An error occurred. Please try again.');
+      if (error instanceof Error) {
+        setAddFriendError(error.message);
+      } else {
+        setAddFriendError('An error occurred. Please try again.');
+      }
     } finally {
       setIsAddingFriend(false);
     }
