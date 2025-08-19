@@ -68,16 +68,10 @@ export const FriendsProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const loadFriends = async () => {
     if (!user) return;
 
-    // Get friends with user details using joins
+    // Get friends first
     const { data: friendsData, error } = await supabase
       .from('friends')
-      .select(`
-        id,
-        user_id,
-        friend_id,
-        created_at,
-        friend_user:users!friends_friend_id_fkey(id, name, email)
-      `)
+      .select('id, user_id, friend_id, created_at')
       .eq('user_id', user.id);
 
     if (error) {
@@ -85,15 +79,35 @@ export const FriendsProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return;
     }
 
+    if (!friendsData || friendsData.length === 0) {
+      setFriends([]);
+      return;
+    }
+
+    // Get user details for friends
+    const friendIds = friendsData.map(f => f.friend_id);
+    const { data: usersData, error: usersError } = await supabase
+      .from('users')
+      .select('id, name, email')
+      .in('id', friendIds);
+
+    if (usersError) {
+      console.error('Error loading friend user details:', usersError);
+      return;
+    }
+
     // Transform the data to match the Friend interface
-    const transformedFriends = friendsData?.map(f => ({
-      id: f.id,
-      user_id: f.user_id,
-      friend_id: f.friend_id,
-      friend_name: f.friend_user?.name || 'Unknown',
-      friend_email: f.friend_user?.email || '',
-      created_at: f.created_at
-    })) || [];
+    const transformedFriends = friendsData.map(f => {
+      const friendUser = usersData?.find(u => u.id === f.friend_id);
+      return {
+        id: f.id,
+        user_id: f.user_id,
+        friend_id: f.friend_id,
+        friend_name: friendUser?.name || 'Unknown',
+        friend_email: friendUser?.email || '',
+        created_at: f.created_at
+      };
+    });
 
     setFriends(transformedFriends);
   };
@@ -101,17 +115,10 @@ export const FriendsProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const loadFriendRequests = async () => {
     if (!user) return;
 
-    // Get friend requests with sender details using joins
+    // Get friend requests first
     const { data: requestsData, error } = await supabase
       .from('friend_requests')
-      .select(`
-        id,
-        sender_id,
-        receiver_id,
-        status,
-        created_at,
-        sender_user:users!friend_requests_sender_id_fkey(id, name, email)
-      `)
+      .select('id, sender_id, receiver_id, status, created_at')
       .eq('receiver_id', user.id)
       .eq('status', 'pending');
 
@@ -120,16 +127,36 @@ export const FriendsProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return;
     }
 
+    if (!requestsData || requestsData.length === 0) {
+      setFriendRequests([]);
+      return;
+    }
+
+    // Get user details for senders
+    const senderIds = requestsData.map(r => r.sender_id);
+    const { data: usersData, error: usersError } = await supabase
+      .from('users')
+      .select('id, name, email')
+      .in('id', senderIds);
+
+    if (usersError) {
+      console.error('Error loading sender user details:', usersError);
+      return;
+    }
+
     // Transform the data to match the FriendRequest interface
-    const transformedRequests = requestsData?.map(r => ({
-      id: r.id,
-      sender_id: r.sender_id,
-      receiver_id: r.receiver_id,
-      sender_name: r.sender_user?.name || 'Unknown',
-      sender_email: r.sender_user?.email || '',
-      status: r.status as 'pending' | 'accepted' | 'rejected',
-      created_at: r.created_at
-    })) || [];
+    const transformedRequests = requestsData.map(r => {
+      const senderUser = usersData?.find(u => u.id === r.sender_id);
+      return {
+        id: r.id,
+        sender_id: r.sender_id,
+        receiver_id: r.receiver_id,
+        sender_name: senderUser?.name || 'Unknown',
+        sender_email: senderUser?.email || '',
+        status: r.status as 'pending' | 'accepted' | 'rejected',
+        created_at: r.created_at
+      };
+    });
 
     setFriendRequests(transformedRequests);
   };
