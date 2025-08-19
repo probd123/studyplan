@@ -61,7 +61,7 @@ const ModeratorPanel: React.FC = () => {
   const loadAllUsers = async () => {
     try {
       const { data, error } = await supabase.rpc('get_all_users_for_admin', {
-        admin_id: adminUser?.id
+        admin_id: adminUser?.id || ''
       });
       
       if (error) throw error;
@@ -84,13 +84,13 @@ const ModeratorPanel: React.FC = () => {
 
       if (error) throw error;
 
-      if (data.success) {
+      if (data?.success) {
         alert('Password reset successfully!');
         setShowPasswordReset(false);
         setSelectedUser(null);
         setNewPassword('');
       } else {
-        alert(data.error || 'Failed to reset password');
+        alert(data?.error || 'Failed to reset password');
       }
     } catch (error) {
       console.error('Error resetting password:', error);
@@ -101,6 +101,8 @@ const ModeratorPanel: React.FC = () => {
   };
 
   const markComplaintResolved = async (complaintId: string) => {
+    if (!adminUser) return;
+    
     try {
       const { error } = await supabase
         .from('complaints')
@@ -195,14 +197,14 @@ const ModeratorPanel: React.FC = () => {
 
       if (error) throw error;
 
-      if (data.success) {
+      if (data?.success) {
         alert('Password changed successfully!');
         setShowPasswordModal(false);
         setCurrentPassword('');
         setModeratorNewPassword('');
         setConfirmPassword('');
       } else {
-        alert(data.error || 'Failed to change password');
+        alert(data?.error || 'Failed to change password');
       }
     } catch (error) {
       console.error('Error changing password:', error);

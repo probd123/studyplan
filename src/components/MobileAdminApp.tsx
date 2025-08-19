@@ -55,6 +55,14 @@ const MobileAdminApp: React.FC = () => {
       const { data: statsData } = await supabase.rpc('get_current_statistics');
       if (statsData && statsData.length > 0) {
         setStatistics(statsData[0]);
+      } else {
+        // Set default stats if none found
+        setStatistics({
+          total_users: 0,
+          total_complaints: 0,
+          pending_complaints: 0,
+          resolved_complaints: 0
+        });
       }
 
       // Load complaints

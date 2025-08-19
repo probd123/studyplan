@@ -306,14 +306,17 @@ export const FriendsProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       if (error) throw error;
       
-      if (!data.success) {
-        throw new Error(data.error);
+      if (!data?.success) {
+        throw new Error(data?.error || 'Failed to send friend request');
       }
       
-      return data.success;
+      return data?.success || false;
     } catch (error) {
       console.error('Error sending friend request:', error);
-      return false;
+      if (error instanceof Error) {
+        throw error; // Re-throw to preserve the specific error message
+      }
+      throw new Error('Failed to send friend request');
     }
   };
 

@@ -45,6 +45,13 @@ const Landing: React.FC = () => {
       }
     } catch (error) {
       console.error('Error loading user statistics:', error);
+      // Set default stats if loading fails
+      setUserStats({
+        total_users: 0,
+        total_complaints: 0,
+        pending_complaints: 0,
+        resolved_complaints: 0
+      });
     }
   };
 

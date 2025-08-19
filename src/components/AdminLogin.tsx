@@ -37,10 +37,10 @@ const AdminLogin: React.FC<AdminLoginProps> = ({ onLogin }) => {
 
       if (error) throw error;
 
-      if (data.success) {
+      if (data?.success) {
         onLogin(data.admin);
       } else {
-        setError(data.error || 'Invalid credentials');
+        setError(data?.error || 'Invalid credentials');
       }
     } catch (err) {
       console.error('Admin login error:', err);
